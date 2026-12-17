@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freelancer Toolkit</title>
+<meta name="claude:search" content="Three free calculators for US freelancers and self-employed people: a 2026 federal tax estimator with self-employment tax and quarterly set-aside, a simple business expense tracker with category totals, and an hourly rate calculator. Tabbed single page in US dollars.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#EEF2F5;--panel:#FFFFFF;--ink:#16222E;--muted:#5C6B78;--line:#D5DDE4;--accent:#1B6B58;--accent-ink:#FFFFFF;--field:#F7F9FB;--soft:#E3F1EC;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171D;--panel:#19232C;--ink:#E7EDF2;--muted:#93A3B1;--line:#2B3946;--accent:#3FB596;--accent-ink:#06231C;--field:#131C24;--soft:#1B332D}}
+:root[data-theme="dark"]{--bg:#10171D;--panel:#19232C;--ink:#E7EDF2;--muted:#93A3B1;--line:#2B3946;--accent:#3FB596;--accent-ink:#06231C;--field:#131C24;--soft:#1B332D}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:140px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 12px}
+button[aria-selected="true"],button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.panel h2{font-size:16px;margin:0 0 6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.res{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.res div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-variant-numeric:tabular-nums}
+.res .big{background:var(--soft);border-radius:6px;padding:10px;margin-top:8px;font-size:17px;font-weight:700}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;border-bottom:1px solid var(--line);padding:6px 4px}
+td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.x{padding:2px 9px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Freelancer Toolkit</h1>
+<p class="sub">Three simple tools for self-employed people in the US. All amounts are in US dollars.</p>
+<div class="tabs" role="tablist">
+<button role="tab" id="tb0" aria-selected="true">Tax estimator</button>
+<button role="tab" id="tb1" aria-selected="false">Expense tracker</button>
+<button role="tab" id="tb2" aria-selected="false">Rate calculator</button>
+</div>
+
+<section id="p0" class="panel">
+<h2>Tax estimator for tax year 2026</h2>
+<p class="note" style="margin-top:0">For income earned in 2026, reported on the return filed in 2027.</p>
+<label for="t_status">Filing status</label>
+<select id="t_status"><option value="single">Single</option><option value="mfj">Married filing jointly</option><option value="hoh">Head of household</option></select>
+<div class="row">
+<div><label for="t_gross">Self-employment income ($)</label><input id="t_gross" type="number" min="0" step="any" value="0"></div>
+<div><label for="t_exp">Business expenses ($)</label><input id="t_exp" type="number" min="0" step="any" value="0"></div>
+<div><label for="t_other">Other taxable income ($)</label><input id="t_other" type="number" min="0" step="any" value="0"></div>
+<div><label for="t_state">State income tax rate (%)</label><input id="t_state" type="number" min="0" step="0.1" value="0"></div>
+</div>
+<div class="res" id="t_out"></div>
+<p class="note">This is a simplified estimate, not tax advice. It leaves out credits, the 20% pass-through deduction, the additional Medicare tax and itemized deductions. Check the figures with a tax professional or at irs.gov before you file.</p>
+</section>
+
+<section id="p1" class="panel" hidden>
+<h2>Expense tracker</h2>
+<div class="row">
+<div><label for="e_date">Date</label><input id="e_date" type="date"></div>
+<div><label for="e_cat">Category</label><select id="e_cat"></select></div>
+<div><label for="e_desc">Description</label><input id="e_desc" autocomplete="off"></div>
+<div><label for="e_amt">Amount ($)</label><input id="e_amt" type="number" min="0" step="0.01"></div>
+</div>
+<p><button id="e_add" class="main" type="button">Add expense</button></p>
+<div class="scroll"><table id="e_tbl"></table></div>
+<div class="res" id="e_sum"></div>
+<p><button id="e_copy" type="button">Copy as CSV</button> <button id="e_clear" type="button">Clear all</button></p>
+<textarea id="e_csv" hidden readonly rows="6" style="width:100%;font:13px monospace"></textarea>
+<p class="note" id="e_msg">Expenses are saved on this device only. Ask your tax preparer which categories you can deduct; meals are usually only partly deductible.</p>
+</section>
+
+<section id="p2" class="panel" hidden>
+<h2>Hourly rate calculator</h2>
+<div class="row">
+<div><label for="r_inc">Yearly income you want to take home ($)</label><input id="r_inc" type="number" min="0" step="any" value="60000"></div>
+<div><label for="r_exp">Yearly business costs ($)</label><input id="r_exp" type="number" min="0" step="any" value="6000"></div>
+<div><label for="r_tax">Share to set aside for taxes (%)</label><input id="r_tax" type="number" min="0" max="60" step="1" value="25"></div>
+<div><label for="r_hrs">Billable hours per week</label><input id="r_hrs" type="number" min="1" step="any" value="25"></div>
+<div><label for="r_wks">Weeks you work per year</label><input id="r_wks" type="number" min="1" max="52" step="1" value="46"></div>
+<div><label for="r_proj">Project estimate (hours)</label><input id="r_proj" type="number" min="0" step="any" value="20"></div>
+</div>
+<div class="res" id="r_out"></div>
+<p class="note">Billable hours are only the hours you can charge for. Time spent on admin, marketing and finding clients does not count, so 20 to 30 hours a week is typical for full-time freelancers.</p>
+</section>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var money=function(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2})};
+var money0=function(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})};
+var num=function(i){return Math.max(0,parseFloat($(i).value)||0)};
+function show(k){for(var i=0;i<3;i++){$('p'+i).hidden=i!==k;$('tb'+i).setAttribute('aria-selected',i===k)}}
+for(var i=0;i<3;i++)(function(k){$('tb'+k).onclick=function(){show(k)}})(i);
+function row(label,val,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><span>'+label+'</span><span>'+val+'</span></div>'}
+
+/* Tax estimator, tax year 2026 */
+var B={single:[[12400,.1],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[Infinity,.37]],
+mfj:[[24800,.1],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]],
+hoh:[[17700,.1],[67450,.12],[105700,.22],[201750,.24],[256200,.32],[640600,.35],[Infinity,.37]]};
+var SD={single:16100,mfj:32200,hoh:24150},SSBASE=184500;
+function bracketTax(inc,st){var t=0,prev=0;B[st].forEach(function(b){if(inc>prev){t+=(Math.min(inc,b[0])-prev)*b[1]}prev=b[0]});return t}
+function taxCalc(){
+ var st=$('t_status').value,profit=Math.max(0,num('t_gross')-num('t_exp')),other=num('t_other'),sr=num('t_state')/100;
+ var se=profit*.9235,setax=se>=400?Math.min(se,SSBASE)*.124+se*.029:0;
+ var taxable=Math.max(0,profit+other-setax/2-SD[st]);
+ var fed=bracketTax(taxable,st),state=profit*sr,total=setax+fed+state;
+ $('t_out').innerHTML=row('Net profit',money0(profit))+row('Self-employment tax (Social Security and Medicare)',money0(setax))+
+ row('Federal income tax',money0(fed))+row('State income tax',money0(state))+row('Total estimated tax',money0(total),'big')+
+ row('Share of your profit to set aside',profit?(total/profit*100).toFixed(1)+'%':'0%')+row('Per quarter',money0(total/4));
+}
+['t_status','t_gross','t_exp','t_other','t_state'].forEach(function(k){$(k).addEventListener('input',taxCalc)});
+
+/* Expense tracker */
+var cats=['Advertising','Software and subscriptions','Office supplies','Equipment','Travel','Meals','Home office','Contractors','Professional fees','Other'];
+cats.forEach(function(c){var o=document.createElement('option');o.textContent=c;$('e_cat').appendChild(o)});
+$('e_date').value=new Date().toISOString().slice(0,10);
+var ex=[];try{ex=JSON.parse(localStorage.getItem('ft_expenses')||'[]')}catch(e){ex=[]}
+function save(){try{localStorage.setItem('ft_expenses',JSON.stringify(ex))}catch(e){}}
+function drawEx(){
+ var t=$('e_tbl');t.innerHTML='<thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th><th></th></tr></thead>';
+ var tb=document.createElement('tbody');
+ ex.forEach(function(x,i){var r=document.createElement('tr');
+  [x.d,x.s,x.c].forEach(function(v){var td=document.createElement('td');td.textContent=v;r.appendChild(td)});
+  var a=document.createElement('td');a.className='n';a.textContent=money(x.a);r.appendChild(a);
+  var b=document.createElement('td'),bt=document.createElement('button');bt.className='x';bt.textContent='×';bt.setAttribute('aria-label','Delete expense');
+  bt.onclick=function(){ex.splice(i,1);save();drawEx()};b.appendChild(bt);r.appendChild(b);tb.appendChild(r)});
+ if(!ex.length){var r=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No expenses yet. Add your first one above.';r.appendChild(td);tb.appendChild(r)}
+ t.appendChild(tb);
+ var by={},tot=0;ex.forEach(function(x){by[x.c]=(by[x.c]||0)+x.a;tot+=x.a});
+ var h='';cats.forEach(function(c){if(by[c])h+=row(c,money(by[c]))});
+ $('e_sum').innerHTML=h+row('Total',money(tot),'big');
+}
+$('e_add').onclick=function(){var a=parseFloat($('e_amt').value);if(!(a>0)){$('e_msg').textContent='Enter an amount greater than zero.';return}
+ ex.push({d:$('e_date').value,s:$('e_desc').value.trim(),c:$('e_cat').value,a:a});
+ ex.sort(function(p,q){return p.d<q.d?1:-1});save();$('e_amt').value='';$('e_desc').value='';$('e_msg').textContent='Expense added.';drawEx()};
+$('e_clear').onclick=function(){if(ex.length&&$('e_clear').dataset.sure!=='1'){$('e_clear').dataset.sure='1';$('e_clear').textContent='Tap again to delete all';return}
+ ex=[];save();$('e_clear').dataset.sure='0';$('e_clear').textContent='Clear all';drawEx()};
+$('e_copy').onclick=function(){
+ var csv='Date,Description,Category,Amount\n'+ex.map(function(x){return [x.d,'"'+x.s.replace(/"/g,'""')+'"',x.c,x.a.toFixed(2)].join(',')}).join('\n');
+ var ta=$('e_csv');ta.value=csv;ta.hidden=false;ta.select();
+ try{navigator.clipboard.writeText(csv).then(function(){$('e_msg').textContent='Copied. Paste it into Excel or Google Sheets.'},function(){$('e_msg').textContent='Select the text below and copy it.'})}catch(e){$('e_msg').textContent='Select the text below and copy it.'}};
+
+/* Rate calculator */
+function rateCalc(){
+ var inc=num('r_inc'),exp=num('r_exp'),tx=Math.min(num('r_tax'),90)/100,hrs=num('r_hrs'),wk=num('r_wks'),pj=num('r_proj');
+ var gross=(inc+exp)/(1-tx),hours=hrs*wk,rate=hours?gross/hours:0;
+ $('r_out').innerHTML=row('Revenue you need per year',money0(gross))+row('Billable hours per year',Math.round(hours).toLocaleString('en-US'))+
+ row('Minimum hourly rate',money(rate),'big')+row('Day rate (6 billable hours)',money0(rate*6))+row('Monthly revenue target',money0(gross/12))+
+ row('Price for your '+pj+'-hour project',money0(rate*pj));
+}
+['r_inc','r_exp','r_tax','r_hrs','r_wks','r_proj'].forEach(function(k){$(k).addEventListener('input',rateCalc)});
+taxCalc();drawEx();rateCalc();
+})();
+</script>
+</body>
+</html>

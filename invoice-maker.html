@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice Maker</title>
+<meta name="claude:search" content="Free invoice generator for freelancers and small businesses in the United States. Fill in your details, add line items and sales tax, and see a clean printable invoice in US dollars update live. Two-panel layout, similar to simple invoice templates.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#EEF2F5;--panel:#FFFFFF;--ink:#16222E;--muted:#5C6B78;--line:#D5DDE4;--accent:#1B6B58;--accent-ink:#FFFFFF;--field:#F7F9FB;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171D;--panel:#19232C;--ink:#E7EDF2;--muted:#93A3B1;--line:#2B3946;--accent:#3FB596;--accent-ink:#06231C;--field:#131C24}}
+:root[data-theme="dark"]{--bg:#10171D;--panel:#19232C;--ink:#E7EDF2;--muted:#93A3B1;--line:#2B3946;--accent:#3FB596;--accent-ink:#06231C;--field:#131C24}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel h2{font-size:15px;margin:18px 0 8px}
+.panel h2:first-child{margin-top:0}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:56px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:grid;grid-template-columns:1fr 62px 86px 32px;gap:6px;margin-bottom:6px;align-items:center}
+.item button{height:36px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px 12px}
+button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.hint{font-size:13px;color:var(--muted);margin-top:12px}
+.scroll{overflow-x:auto}
+.paper{background:#fff;color:#16222E;border:1px solid var(--line);border-radius:6px;padding:36px 32px;min-width:520px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ph{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #16222E;padding-bottom:14px;margin-bottom:18px}
+.ph h3{margin:0;font-size:30px;letter-spacing:.5px}
+.ph .meta{text-align:right;font-size:13px;line-height:1.7}
+.ph .meta b{font-weight:600}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px;font-size:14px}
+.parties small{display:block;color:#5C6B78;font-size:12px;margin-bottom:2px}
+.pre{white-space:pre-line}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;border-bottom:1px solid #16222E;padding:6px 4px;font-size:13px}
+td{padding:8px 4px;border-bottom:1px solid #E2E8ED;vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot{margin-left:auto;margin-top:14px;width:260px;font-size:14px}
+.tot div{display:flex;justify-content:space-between;padding:3px 4px;font-variant-numeric:tabular-nums}
+.tot .due{border-top:2px solid #16222E;margin-top:6px;padding-top:8px;font-size:18px;font-weight:700}
+.notes{margin-top:22px;font-size:13px;color:#3B4956}
+.ph1{color:#9AA7B2}
+@media print{body{background:#fff}.panel,.sub,h1,.hint{display:none}.grid{display:block}.wrap{padding:0}.paper{border:0;box-shadow:none;min-width:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Invoice Maker</h1>
+<p class="sub">Fill in the form. Your invoice updates on the right, in US dollars.</p>
+<div class="grid">
+<div class="panel">
+<h2>Your business</h2>
+<label for="from">Name or company</label><input id="from" autocomplete="off">
+<label for="fromAddr">Address</label><textarea id="fromAddr"></textarea>
+<label for="fromEmail">Email</label><input id="fromEmail" type="email">
+<h2>Bill to</h2>
+<label for="to">Client name</label><input id="to" autocomplete="off">
+<label for="toAddr">Client address</label><textarea id="toAddr"></textarea>
+<h2>Invoice details</h2>
+<div class="row"><div><label for="invNo">Invoice number</label><input id="invNo" value="INV-001"></div>
+<div><label for="tax">Sales tax (%)</label><input id="tax" type="number" min="0" step="0.01" value="0"></div></div>
+<div class="row"><div><label for="issue">Issue date</label><input id="issue" type="date"></div>
+<div><label for="due">Due date</label><input id="due" type="date"></div></div>
+<h2>Items</h2>
+<div id="items"></div>
+<button id="add" type="button">Add item</button>
+<label for="notes">Notes or payment instructions</label><textarea id="notes" placeholder="Example: Pay by bank transfer within 14 days."></textarea>
+<p class="hint">To save as PDF, use Export → PDF on this page. Your business details are remembered on this device.</p>
+</div>
+<div class="scroll"><div class="paper" id="paper"></div></div>
+</div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var ids=['from','fromAddr','fromEmail','to','toAddr','invNo','issue','due','tax','notes'];
+var keep=['from','fromAddr','fromEmail'];
+var items=[{d:'',q:1,r:0}];
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function money(n){return n.toLocaleString('en-US',{style:'currency',currency:'USD'})}
+function fmtDate(s){if(!s)return '';var p=s.split('-');return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}
+function iso(d){return d.toISOString().slice(0,10)}
+var now=new Date(),later=new Date(Date.now()+14*864e5);
+$('issue').value=iso(now);$('due').value=iso(later);
+try{keep.forEach(function(k){var v=localStorage.getItem('inv_'+k);if(v)$(k).value=v})}catch(e){}
+function drawItems(){
+ var box=$('items');box.innerHTML='';
+ items.forEach(function(it,i){
+  var r=document.createElement('div');r.className='item';
+  r.innerHTML='<input placeholder="Description" aria-label="Description" value="'+esc(it.d).replace(/"/g,'&quot;')+'"><input type="number" min="0" step="any" aria-label="Quantity" value="'+it.q+'"><input type="number" min="0" step="0.01" aria-label="Rate in dollars" value="'+it.r+'"><button type="button" aria-label="Remove item">×</button>';
+  var inp=r.querySelectorAll('input');
+  inp[0].oninput=function(){it.d=this.value;paint()};
+  inp[1].oninput=function(){it.q=parseFloat(this.value)||0;paint()};
+  inp[2].oninput=function(){it.r=parseFloat(this.value)||0;paint()};
+  r.querySelector('button').onclick=function(){if(items.length>1){items.splice(i,1);}else{items[0]={d:'',q:1,r:0}}drawItems();paint()};
+  box.appendChild(r);
+ });
+}
+function paint(){
+ var v={};ids.forEach(function(k){v[k]=$(k).value});
+ try{keep.forEach(function(k){localStorage.setItem('inv_'+k,v[k])})}catch(e){}
+ var sub=0,rows='';
+ items.forEach(function(it){var a=it.q*it.r;sub+=a;
+  if(it.d||a){rows+='<tr><td>'+esc(it.d)+'</td><td class="n">'+it.q+'</td><td class="n">'+money(it.r)+'</td><td class="n">'+money(a)+'</td></tr>'}});
+ if(!rows)rows='<tr><td colspan="4" class="ph1">Add an item to see it here.</td></tr>';
+ var t=parseFloat(v.tax)||0,tax=sub*t/100,tot=sub+tax;
+ var p=function(s,ph){return s?esc(s):'<span class="ph1">'+ph+'</span>'};
+ $('paper').innerHTML=
+ '<div class="ph"><h3>INVOICE</h3><div class="meta"><div><b>No.</b> '+esc(v.invNo)+'</div><div><b>Issued</b> '+fmtDate(v.issue)+'</div><div><b>Due</b> '+fmtDate(v.due)+'</div></div></div>'+
+ '<div class="parties"><div><small>From</small><b>'+p(v.from,'Your business')+'</b><div class="pre">'+esc(v.fromAddr)+'</div><div>'+esc(v.fromEmail)+'</div></div>'+
+ '<div><small>Bill to</small><b>'+p(v.to,'Client name')+'</b><div class="pre">'+esc(v.toAddr)+'</div></div></div>'+
+ '<table><thead><tr><th>Description</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+ '<div class="tot"><div><span>Subtotal</span><span>'+money(sub)+'</span></div>'+(t?'<div><span>Sales tax ('+t+'%)</span><span>'+money(tax)+'</span></div>':'')+'<div class="due"><span>Total due</span><span>'+money(tot)+'</span></div></div>'+
+ (v.notes?'<div class="notes pre">'+esc(v.notes)+'</div>':'');
+}
+ids.forEach(function(k){$(k).addEventListener('input',paint)});
+$('add').onclick=function(){items.push({d:'',q:1,r:0});drawItems();paint()};
+drawItems();paint();
+})();
+</script>
+</body>
+</html>
